@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 代码解析器</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div class="app-logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+      <h1>Python 代码解析器</h1>
+    </div>
+    <div class="header-status">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">连接中...</span>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <!-- 左侧：编辑器 -->
+    <section class="editor-panel">
+      <div class="panel-header">
+        <h2>源代码</h2>
+        <div class="editor-tools">
+          <button id="btnClear" class="tool-btn" title="清空代码">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+          <button id="btnLoadDemo" class="tool-btn" title="加载示例代码">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="editor-container">
+        <div class="line-numbers" id="lineNumbers">1</div>
+        <textarea id="codeEditor" class="code-editor" placeholder="在此粘贴或编写 Python 代码..." spellcheck="false"></textarea>
+      </div>
+      <div class="editor-footer">
+        <div class="editor-meta">
+          <span id="lineCount">0 行</span>
+          <span id="charCount">0 字符</span>
+        </div>
+        <div class="editor-actions">
+          <button id="btnParse" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            解析翻译
+          </button>
+          <button id="btnRun" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            执行代码
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：结果面板 -->
+    <section class="result-panel" id="resultPanel">
+      <div class="panel-header">
+        <h2>解析结果</h2>
+        <div class="result-tabs" id="resultTabs">
+          <button class="tab active" data-tab="translation">逐句翻译</button>
+          <button class="tab" data-tab="output">执行输出</button>
+        </div>
+      </div>
+
+      <!-- 概览 -->
+      <div class="overview-bar" id="overviewBar" style="display:none">
+        <div class="overview-content">
+          <span class="overview-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </span>
+          <span id="overviewText"></span>
+        </div>
+      </div>
+
+      <!-- 逐句翻译 -->
+      <div class="tab-content active" id="tabTranslation">
+        <div class="stat-summary" id="statSummary" style="display:none">
+          <span class="stat-item" id="statStmts">语句: 0</span>
+          <span class="stat-item" id="statFuncs">函数: 0</span>
+          <span class="stat-item" id="statClasses">类: 0</span>
+          <span class="stat-item" id="statImports">导入: 0</span>
+        </div>
+        <div class="statements-list" id="statementsList">
+          <div class="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"><circle cx="12" cy="12" r="10"/><path d="M16 8l-4 4-4-4M16 14l-4 4-4-4"/></svg>
+            <p>在左侧编写代码，点击「解析翻译」查看逐句解释</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 执行输出 -->
+      <div class="tab-content" id="tabOutput">
+        <div class="output-area" id="outputArea">
+          <div class="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <p>点击「执行代码」运行并查看输出</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 加载 -->
+      <div class="loading-overlay" id="loadingOverlay" style="display:none">
+        <div class="spinner"></div>
+        <span>解析中...</span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
